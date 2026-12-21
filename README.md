@@ -1,9 +1,29 @@
 # ODCB Monthly Checks
 
-An offline compliance reporting workflow inspired by monthly checks of ODCB
-blacklist and exception tables on the ICRE Routing Engine and NetNumber TITAN.
-It checks sample routing records, summarizes deviations, and writes text and
-JSON reports.
+Compliance reporting for ODCB blacklist and exception table records associated
+with the ICRE Routing Engine and NetNumber TITAN. The workflow evaluates routing
+rules, identifies deviations, and produces text and JSON reports.
+
+## Workflow
+
+```text
+ Blacklist records       Exception records
+     (JSONL)                  (JSONL)
+        |                        |
+        +-----------+------------+
+                    |
+            Parse and validate
+                    |
+       Evaluate blacklist and
+           exception checks
+                    |
+       Summarize results, counts,
+          and violating entries
+                    |
+          +---------+---------+
+          |                   |
+     Text report         JSON report
+```
 
 ## Checks
 
@@ -13,12 +33,6 @@ JSON reports.
 - For the first route, flag entries in either of two number-prefix groups when
   their description is not the expected value.
 - Report exception routes with no matching records as informational.
-
-The original workflow includes ICRE status verification, remote table exports,
-AWX retrieval, and optional email delivery. This copy runs the reporting checks
-locally and does not connect to ICRE, AWX, or an SMTP server. Its identifiers,
-rules, and records are examples, not deployment configuration. Inputs are
-newline-delimited JSON rather than the platform export format.
 
 ## Run
 
@@ -37,5 +51,3 @@ pass, 1 when deviations are found, and 2 for invalid inputs or I/O errors.
 Each input line must be a JSON object with string fields `oncdnc`, `a_number`,
 `b_number`, and `description`. The sample rule values are defined in the
 script; adapt the inputs and rules together when exploring other scenarios.
-Do not include real routing exports or sensitive identifiers in a public
-repository.
